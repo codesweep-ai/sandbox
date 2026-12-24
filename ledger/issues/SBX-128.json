@@ -1,0 +1,20 @@
+{
+  "id": "SBX-128",
+  "title": "Bundle Lean 4.37.1 and the latest agent CLIs",
+  "type": "improvement",
+  "severity": "med",
+  "status": "in-progress",
+  "foundBy": "Repository owner requested the toolchain and agent upgrades.",
+  "opened": "2026-12-24",
+  "resolved": null,
+  "stint": "2026-12-24 image upgrades",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "Projects that pin Lean 4.37.1 have to download it because the image carries 4.34.1. The agents tier also needs the latest releases of Claude Code, Codex and OpenCode.",
+  "notes": [],
+  "links": ["SBX-111"]
+}
