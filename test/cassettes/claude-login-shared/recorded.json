@@ -1,7 +1,7 @@
 {
   "case": "claude-login-shared",
   "cli": "claude",
-  "cli_version": "2.1.312",
+  "cli_version": "2.1.358",
   "outcome": "recorded",
-  "at": "2026-10-29T20:50:42Z"
+  "at": "2026-12-24T20:06:38Z"
 }
