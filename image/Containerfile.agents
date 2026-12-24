@@ -73,7 +73,7 @@ RUN base=https://downloads.claude.ai/claude-code-releases \
 # ChatGPT login until a workspace discovery at chatgpt_base_url succeeds; the lender and cs-vcr
 # answer it for a lent and a recorded sandbox (SBX-084). From 0.157.0 it may offer a newer model
 # at startup, which cs-codex-turn declines (SBX-085).
-ARG CODEX_VERSION=0.165.0
+ARG CODEX_VERSION=0.180.0
 RUN case "$(uname -m)" in x86_64|amd64) tgt=x86_64-unknown-linux-musl ;; arm64|aarch64) tgt=aarch64-unknown-linux-musl ;; *) echo "unsupported arch $(uname -m)" >&2; exit 1 ;; esac \
   && base="https://github.com/openai/codex/releases/download/rust-v${CODEX_VERSION}" \
   && asset="codex-package-${tgt}.tar.gz" \
@@ -87,7 +87,7 @@ RUN case "$(uname -m)" in x86_64|amd64) tgt=x86_64-unknown-linux-musl ;; arm64|a
   && { [ ! -f /opt/codex/codex-resources/bwrap ] || chmod 0755 /opt/codex/codex-resources/bwrap; } \
   && rm -rf /tmp/codex-dl \
   && chmod -R a+rX /opt/codex \
-  && /opt/codex/bin/codex --version
+  && /opt/codex/bin/codex --version | grep -Fx "codex-cli ${CODEX_VERSION}"
 
 # OpenCode (anomalyco/opencode) — OpenCode 2's single bun-compiled binary, installed into read-only
 # /opt on the same pinned model as Claude Code and Codex above, and verified the way Codex is: from
