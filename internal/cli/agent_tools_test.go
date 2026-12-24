@@ -301,6 +301,8 @@ func TestOpenCodeWrapperProfile(t *testing.T) {
 	}{
 		{"tui", nil, "argv: --auto\n"},
 		{"run", []string{"run", "do it"}, "argv: run --auto do it\n"},
+		{"turn driver", []string{"run", "-s", "ses_x", "--auto"}, "argv: run -s ses_x --auto\n"},
+		{"literal prompt", []string{"run", "--", "--auto"}, "argv: run --auto -- --auto\n"},
 		{"tui on a server", []string{"--server", "http://127.0.0.1:4096", "-s", "ses_x"},
 			"argv: --auto --server http://127.0.0.1:4096 -s ses_x\n"},
 		{"session", []string{"session", "list"}, "argv: session list\n"},

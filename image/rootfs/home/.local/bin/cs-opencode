@@ -131,6 +131,13 @@ if { [ -n "${CS_HANDOFF_TOKENS:-}" ] && [ "${CS_HANDOFF_TOKENS}" != 0 ]; } || [ 
 fi
 
 if [ -n "${CS_OPENCODE_YOLO:-}" ] || [ -f "$OC_DIR/.yolo" ]; then
+  # cs-opencode-turn already passes --auto. OpenCode rejects duplicate flags.
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --auto|--auto=*) exec opencode "$@" ;;
+    esac
+  done
   # --auto exists on the TUI (default command) and `run` only; injecting it into other
   # subcommands (serve, session, auth, mini, ...) would be an unknown-flag error.
   case "${1:-}" in
