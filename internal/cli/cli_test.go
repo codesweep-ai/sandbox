@@ -340,6 +340,7 @@ func TestImageRefUsesTheVersionedPackages(t *testing.T) {
 // the only sign that anything is happening. Quietened, it reads as a hang, and
 // the person watching kills it. Only --quiet, which asks for silence, gets it.
 func TestPullShowsProgressUnlessQuiet(t *testing.T) {
+	t.Setenv("CS_SANDBOX_IMAGE", "")
 	for _, c := range []struct {
 		name  string
 		args  []string
@@ -378,6 +379,7 @@ func TestPullShowsProgressUnlessQuiet(t *testing.T) {
 // which are published for both. A pull of the right platform is still the end
 // of it.
 func TestBuildBuildsWhenThePullBroughtAnotherPlatform(t *testing.T) {
+	t.Setenv("CS_SANDBOX_IMAGE", "")
 	for _, c := range []struct {
 		name, pulled string
 		wantBuild    bool
@@ -437,6 +439,7 @@ func TestBuildSkipsThePullForALocalImage(t *testing.T) {
 // reading that as a hit would leave a dry run of `build` having printed nothing
 // that makes an image, which is the one thing it exists to show.
 func TestBuildDryRunReachesTheBuild(t *testing.T) {
+	t.Setenv("CS_SANDBOX_IMAGE", "")
 	saved := Version
 	t.Cleanup(func() { Version = saved })
 	Version = testVersion
