@@ -88,18 +88,20 @@ var cassetteReadings = []struct {
 	model    string
 	want     Tokens
 }{
-	{"claude-login-lent", 2, "claude-opus-5", Tokens{Input: 1168, Output: 13}},
-	{"claude-login-lent", 3, "claude-opus-5", Tokens{Input: 2, CacheWrite: 20409, CacheWrite1h: 20409, Output: 4}},
-	{"claude-login-shared", 2, "claude-opus-5", Tokens{Input: 1168, Output: 13}},
-	{"claude-login-shared", 3, "claude-opus-5", Tokens{Input: 2, CacheWrite: 4966, CacheWrite1h: 4966, CacheRead: 15272, Output: 4}},
-	{"codex-login-lent", 3, "gpt-5.6-sol", Tokens{Input: 6583, CacheRead: 1920, Output: 17}},
-	{"codex-login-lent", 4, "gpt-5.6-sol", Tokens{Input: 1976, CacheRead: 8576, Output: 5}},
-	{"codex-login-shared", 3, "gpt-5.6-sol", Tokens{Input: 8503, Output: 17}},
-	{"codex-login-shared", 4, "gpt-5.6-sol", Tokens{Input: 1976, CacheRead: 8576, Output: 5}},
-	{"opencode-fireworks-lent", 1, "accounts/fireworks/models/kimi-k3", Tokens{Input: 6544, Output: 46, Reasoning: 31}},
-	{"opencode-fireworks-lent", 2, "accounts/fireworks/models/kimi-k3", Tokens{Input: 468, Output: 99, Reasoning: 83}},
-	{"opencode-fireworks-shared", 1, "accounts/fireworks/models/kimi-k3", Tokens{Input: 468, Output: 58, Reasoning: 42}},
-	{"opencode-fireworks-shared", 2, "accounts/fireworks/models/kimi-k3", Tokens{Input: 6544, Output: 49, Reasoning: 34}},
+	{"claude-login-lent", 1, "claude-haiku-4-5-20251001", Tokens{Input: 8, Output: 1}},
+	{"claude-login-lent", 2, "claude-opus-5", Tokens{Input: 2, CacheWrite: 20948, CacheWrite1h: 20948, Output: 4}},
+	{"claude-login-lent", 3, "claude-opus-5", Tokens{Input: 1239, Output: 13}},
+	{"claude-login-shared", 1, "claude-haiku-4-5-20251001", Tokens{Input: 8, Output: 1}},
+	{"claude-login-shared", 2, "claude-opus-5", Tokens{Input: 1239, Output: 13}},
+	{"claude-login-shared", 3, "claude-opus-5", Tokens{Input: 2, CacheWrite: 5292, CacheWrite1h: 5292, CacheRead: 15438, Output: 4}},
+	{"codex-login-lent", 3, "gpt-5.6-sol", Tokens{Input: 1372, CacheRead: 7552, Output: 5}},
+	{"codex-login-lent", 4, "gpt-5.6-sol", Tokens{Input: 7595, Output: 17}},
+	{"codex-login-shared", 3, "gpt-5.6-sol", Tokens{Input: 220, CacheRead: 8704, Output: 5}},
+	{"codex-login-shared", 4, "gpt-5.6-sol", Tokens{Input: 7595, Output: 17}},
+	{"opencode-fireworks-lent", 1, "accounts/fireworks/models/kimi-k3", Tokens{Input: 468, Output: 46, Reasoning: 30}},
+	{"opencode-fireworks-lent", 2, "accounts/fireworks/models/kimi-k3", Tokens{Input: 4931, Output: 47, Reasoning: 32}},
+	{"opencode-fireworks-shared", 1, "accounts/fireworks/models/kimi-k3", Tokens{Input: 4931, Output: 24, Reasoning: 9}},
+	{"opencode-fireworks-shared", 2, "accounts/fireworks/models/kimi-k3", Tokens{Input: 468, Output: 66, Reasoning: 50}},
 }
 
 // TestTheCassettesReadAsTheProviderCounted: every model call in every cassette
@@ -306,7 +308,7 @@ func TestAnUnreadCallIsNeverFree(t *testing.T) {
 	}
 	small := Tokens{Input: 10, Output: estimateOutput}
 	got, estimated := charge(seen, 200, small)
-	if !estimated || got.CacheRead != 15272 || got.Of(TypeInput) != 4968 || got.Output != estimateOutput {
+	if !estimated || got.CacheRead != 15438 || got.Of(TypeInput) != 5294 || got.Output != estimateOutput {
 		t.Errorf("an abort after message_start charged %+v, want message_start's prompt and the output estimate", got)
 	}
 }
@@ -392,11 +394,11 @@ func TestAFailedStreamIsChargedByWhetherTheModelAnswered(t *testing.T) {
 		body   []byte
 		output int64
 	}{
-		{"its bookkeeping", claudeSetup, 1},
+		{"its bookkeeping", claudeSetup, 4},
 		{"its output", claude, estimateOutput},
 	} {
 		got, estimated := charge(scanAll(surfaceMessages, append(bytes.Clone(tc.body), overloaded...), 5), 200, est)
-		if !estimated || got.CacheRead != 15272 || got.Of(TypeInput) != 4968 || got.Output != tc.output {
+		if !estimated || got.CacheRead != 15438 || got.Of(TypeInput) != 5294 || got.Output != tc.output {
 			t.Errorf("a recorded Anthropic stream failing after %s charged %+v, want its prompt counts and %d output", tc.name, got, tc.output)
 		}
 	}

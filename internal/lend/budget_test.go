@@ -142,7 +142,7 @@ func TestTheLenderMetersWhatItForwards(t *testing.T) {
 		t.Errorf("the provider was asked for %q: the lender's own transport should ask for gzip and decompress", enc)
 	}
 	rd := m.reading(t)
-	want := map[string]int64{TypeInput: 6583, TypeCached: 1920, TypeOutput: 17}
+	want := map[string]int64{TypeInput: 1372, TypeCached: 7552, TypeOutput: 5}
 	for typ, n := range want {
 		if rd.Used[typ] != n {
 			t.Errorf("used %s = %d, want %d", typ, rd.Used[typ], n)
@@ -178,7 +178,7 @@ func TestTheCountSurvivesARestartAndNotARecreate(t *testing.T) {
 	m := newMeteredLender(t)
 	m.do(t, http.MethodPost, "/v1/responses", m.lent)
 	m.srv = m.start(t)
-	if rd := m.reading(t); rd.Used[TypeOutput] != 17 || rd.Calls != 1 {
+	if rd := m.reading(t); rd.Used[TypeOutput] != 5 || rd.Calls != 1 {
 		t.Errorf("after a restart the reading is %+v, want the call made before it", rd)
 	}
 	m.lent.Token, m.meter.Token = TokenPrefix+"box_openai_0ddba11", TokenPrefix+"box_meter_0ddba11"
@@ -195,7 +195,7 @@ func TestTheCountSurvivesARestartAndNotARecreate(t *testing.T) {
 // the lender keeps forwarding.
 func TestASoftBudgetAsksAndNeverRefuses(t *testing.T) {
 	m := newMeteredLender(t)
-	m.budget(t, Budget{Limits: map[string]int64{TypeOutput: 20, TypeCached: 1 << 30}})
+	m.budget(t, Budget{Limits: map[string]int64{TypeOutput: 8, TypeCached: 1 << 30}})
 	m.do(t, http.MethodPost, "/v1/responses", m.lent)
 	if rd := m.reading(t); len(rd.Ask) != 0 || rd.Hard || rd.AskAt != 1 {
 		t.Errorf("under its limit the reading is %+v, want nothing to ask", rd)
@@ -215,12 +215,12 @@ func TestASoftBudgetAsksAndNeverRefuses(t *testing.T) {
 // ran out, and a top-up admits the next call (R153h). A free call still goes.
 func TestAHardBudgetRefusesOnceATypeIsSpent(t *testing.T) {
 	m := newMeteredLender(t)
-	m.budget(t, Budget{Limits: map[string]int64{TypeOutput: 18}, Hard: true})
+	m.budget(t, Budget{Limits: map[string]int64{TypeOutput: 6}, Hard: true})
 	m.do(t, http.MethodPost, "/v1/responses", m.lent)
 	if rd := m.reading(t); !slices.Equal(rd.Ask, []string{TypeOutput}) || len(rd.Spent) != 0 {
-		// 17 of 18 is at a hard budget's ask line, 95% of the limit rounded
+		// 5 of 6 is at a hard budget's ask line, 95% of the limit rounded
 		// down, and under the limit itself.
-		t.Errorf("at 17 of 18 the reading is %+v, want output asked and not spent", rd)
+		t.Errorf("at 5 of 6 the reading is %+v, want output asked and not spent", rd)
 	}
 	m.do(t, http.MethodPost, "/v1/responses", m.lent)
 	before := m.calls.Load()
@@ -232,7 +232,7 @@ func TestAHardBudgetRefusesOnceATypeIsSpent(t *testing.T) {
 	var eb errorBody
 	_ = json.Unmarshal([]byte(body), &eb)
 	if eb.Error.Type != "budget_exhausted" || !strings.HasPrefix(eb.Error.Message, SpentMarker+":") ||
-		!strings.Contains(eb.Error.Message, "of its 18 output tokens") {
+		!strings.Contains(eb.Error.Message, "of its 6 output tokens") {
 		t.Errorf("the refusal is %s", body)
 	}
 	if code, _ := m.do(t, http.MethodGet, "/models", m.lent); code != http.StatusOK {
