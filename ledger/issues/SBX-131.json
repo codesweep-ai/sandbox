@@ -1,0 +1,22 @@
+{
+  "id": "SBX-131",
+  "title": "The editor bootstrap changes the pinned plugin manager",
+  "type": "defect",
+  "severity": "med",
+  "status": "in-progress",
+  "foundBy": "Codex, while verifying the image upgrades in SBX-128",
+  "opened": "2026-12-24",
+  "resolved": null,
+  "stint": "2026-12-24 image upgrades",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "Neovim clones the stable branch of lazy.nvim on first boot. It rewrites lazy-lock.json when that branch moves, so the final image rejects the configuration hash.",
+  "notes": [],
+  "links": [
+    "SBX-128"
+  ]
+}
