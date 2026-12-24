@@ -1,0 +1,22 @@
+{
+  "id": "SBX-132",
+  "title": "OpenCode 2.6.7 rejects a second --auto flag",
+  "type": "defect",
+  "severity": "med",
+  "status": "in-progress",
+  "foundBy": "Codex, while verifying the image upgrades in SBX-128",
+  "opened": "2026-12-24",
+  "resolved": null,
+  "stint": "2026-12-24 image upgrades",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "The turn driver already passes --auto. In a sandbox with --yolo the wrapper adds a second copy, so both credential modes fail before sending a prompt.",
+  "notes": [],
+  "links": [
+    "SBX-128"
+  ]
+}
