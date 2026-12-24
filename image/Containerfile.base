@@ -474,6 +474,10 @@ COPY home/.config/nvim /sandbox/home/.config/nvim
 # spray ~120 lines of lazy/mason/treesitter progress over every build. Output is captured
 # instead and replayed only if a step fails; BUILD_VERBOSE=1 (set by `cs-sandbox build
 # --verbose`) passes it through live.
+# Bootstrap lazy.nvim at its locked commit. Cloning the moving stable branch
+# lets the plugin manager rewrite its own entry before Lazy restore runs.
+# Mason's JDT LS 1.64.0 snapshot expired. Substitute the corresponding Eclipse
+# release for that snapshot only, in memory during the install.
 ARG BUILD_VERBOSE=0
 RUN set -e; \
     export HOME=/sandbox/home \
@@ -489,10 +493,23 @@ RUN set -e; \
         || { echo "cs-sandbox: neovim pre-install failed: $*" >&2; cat "$log" >&2; exit 1; }; \
       fi; \
     }; \
+    lazy="$XDG_DATA_HOME/nvim/lazy/lazy.nvim"; \
+    rev=$(jq -er '.["lazy.nvim"].commit' "$XDG_CONFIG_HOME/nvim/lazy-lock.json"); \
+    step git clone --filter=blob:none --no-checkout https://github.com/folke/lazy.nvim.git "$lazy"; \
+    step git -C "$lazy" checkout --detach "$rev"; \
     step nvim --headless '+Lazy! install' +qa; \
     step nvim --headless '+Lazy! restore' +qa; \
     step nvim --headless '+TSInstallSync!' +qa; \
-    step nvim --headless '+MasonInstallSync!' +qa; \
+    step nvim --headless \
+      '+lua local registry = require("mason-registry"); registry.refresh(); \
+        local source = registry.get_package("jdtls").spec.source; \
+        if source.id == "pkg:generic/eclipse/eclipse.jdt.ls@v1.64.0" then \
+          for _, d in ipairs(source.download) do \
+            if d.target == "linux" and d.files["jdtls.tar.gz"]:find("202610191322", 1, true) then \
+              d.files["jdtls.tar.gz"] = "https://download.eclipse.org/jdtls/milestones/1.64.0/jdt-language-server-1.64.0-202612071418.tar.gz" \
+            end \
+          end \
+        end' '+MasonInstallSync!' +qa; \
     rm -f "$log"; \
     chmod -R a+rX /opt/nvim; \
     rm -rf "$HOME/.npm" "$HOME/.cache/pip" "$HOME/.cache/go-build" "$HOME/go" \
