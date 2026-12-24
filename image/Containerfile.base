@@ -343,13 +343,10 @@ RUN python3 -m venv /opt/py-tools \
   && /opt/py-tools/bin/pip install --no-cache-dir --disable-pip-version-check claude-code-transcripts \
   && chmod -R a+rX /opt/py-tools
 
-# Lean 4 through elan (/opt/elan), at the toolchain syslang pins in its lean/lean-toolchain, so
-# `lake` in a sandbox needs no 0.6 GB download and no 3 GB of the sandbox's own disk. Both
-# downloads are checked against the digests pinned here, which are the release assets' digests on
-# GitHub. elan's own downloader checks none, so the toolchain is extracted straight into the
-# directory elan resolves it from rather than installed with `elan toolchain install`. Bump
-# LEAN_VERSION with syslang's pin, and its two digests with it. The .tar.zst needs `zstd`, which
-# the package install above names.
+# Lean 4 through elan (/opt/elan). Projects that pin this version can run `lake` offline
+# without storing a separate toolchain in each sandbox. We check both downloads against
+# GitHub's release digests and extract Lean where elan looks for it, since elan's downloader
+# skips that check. Update both Linux digests whenever LEAN_VERSION changes.
 #
 # The toolchain loses its .ilean files (the language server's find-references) and src/
 # (go-to-definition), 0.12 GB that nothing a sandbox runs reads. Its static libraries stay,
@@ -361,9 +358,9 @@ RUN python3 -m venv /opt/py-tools \
 ARG ELAN_VERSION=4.2.4
 ARG ELAN_SHA256_X86_64=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63
 ARG ELAN_SHA256_AARCH64=05febd124d84ebf994b2e7479922a5650b1e950c17ae3bd1ddd776b65bb72bf9
-ARG LEAN_VERSION=4.34.1
-ARG LEAN_SHA256_X86_64=47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4
-ARG LEAN_SHA256_AARCH64=fdb974c2cdb4627e090d5d4007b913e09d13c4868720fb5594e22808b3de9e37
+ARG LEAN_VERSION=4.37.1
+ARG LEAN_SHA256_X86_64=dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+ARG LEAN_SHA256_AARCH64=58a922df91f3ffb084639f0cacc2cf370716c520a41d26c2a4da7e22fc31078f
 RUN case "$(uname -m)" in \
       x86_64|amd64)  earch=x86_64;  lsuffix=;         ewant="$ELAN_SHA256_X86_64";  lwant="$LEAN_SHA256_X86_64" ;; \
       arm64|aarch64) earch=aarch64; lsuffix=_aarch64; ewant="$ELAN_SHA256_AARCH64"; lwant="$LEAN_SHA256_AARCH64" ;; \
@@ -394,7 +391,8 @@ RUN case "$(uname -m)" in \
   && cp "$ELAN_HOME/settings.toml" /sandbox/home/.elan/ \
   && ln -s "$ELAN_HOME/bin" /sandbox/home/.elan/bin \
   && ln -s "$ELAN_HOME/toolchains/$tc" "/sandbox/home/.elan/toolchains/$tc" \
-  && "$ELAN_HOME/bin/lean" --version && "$ELAN_HOME/bin/lake" --version
+  && "$ELAN_HOME/bin/lean" --version | grep -F "Lean (version ${LEAN_VERSION}," \
+  && "$ELAN_HOME/bin/lake" --version
 
 # cvc5, the SMT solver that syslang's prover and `cs-syslang analyze` ask about the regions their
 # own search leaves open. One static binary, from the `static` release zip that syslang's Makefile
