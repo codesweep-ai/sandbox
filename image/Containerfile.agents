@@ -94,7 +94,7 @@ RUN case "$(uname -m)" in x86_64|amd64) tgt=x86_64-unknown-linux-musl ;; arm64|a
 # OpenCode 2 on, each release publishes a SHA256SUMS covering the CLI tarballs. OpenCode 1 releases
 # carry none, so a version below 2 fails the check rather than installing unverified. Its one
 # external runtime dependency (ripgrep) is already installed from Fedora above.
-ARG OPENCODE_VERSION=2.2.5
+ARG OPENCODE_VERSION=2.6.7
 RUN case "$(uname -m)" in x86_64|amd64) arch=x64 ;; arm64|aarch64) arch=arm64 ;; *) echo "unsupported arch $(uname -m)" >&2; exit 1 ;; esac \
   && base="https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}" \
   && asset="opencode-linux-${arch}.tar.gz" \
@@ -107,7 +107,7 @@ RUN case "$(uname -m)" in x86_64|amd64) arch=x64 ;; arm64|aarch64) arch=arm64 ;;
   && chmod 0755 /opt/opencode/bin/opencode \
   && rm -rf /tmp/opencode-dl \
   && chmod -R a+rX /opt/opencode \
-  && /opt/opencode/bin/opencode --version
+  && /opt/opencode/bin/opencode --version | grep -Fx "opencode v${OPENCODE_VERSION}"
 
 # The CLIs above ran as root to print their versions and left their temp directories in /tmp,
 # which the member (uid 1000) cannot write: opencode's /tmp/opencode cost a modeller its scratch
