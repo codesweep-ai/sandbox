@@ -43,9 +43,38 @@ local tools = {
 -- it runs on the Node already on PATH. The version is pinned here and does not follow the
 -- registry: bump it to upgrade.
 --
--- A read-only root never refreshes its registries, so this one is not loaded there, and
--- `:Mason` describes basedpyright from the upstream entry. What is installed is this one.
+-- jdtls: the registry's October snapshot of 1.64.0 has expired. Use the Eclipse
+-- milestone for that release. Its launcher filename is part of the pin.
+--
+-- A read-only root never refreshes its registries, so `:Mason` describes these
+-- packages from the upstream entries even though the image installed the overrides.
 local overrides = {
+  jdtls = {
+    name = "jdtls",
+    description = "Java language server.",
+    homepage = "https://github.com/eclipse/eclipse.jdt.ls",
+    licenses = { "EPL-2.0" },
+    languages = { "Java" },
+    categories = { "LSP" },
+    source = {
+      id = "pkg:generic/eclipse/eclipse.jdt.ls@v1.64.0",
+      download = {
+        files = {
+          ["jdtls.tar.gz"] = "https://download.eclipse.org/jdtls/milestones/1.64.0/jdt-language-server-1.64.0-202612071418.tar.gz",
+          ["lombok.jar"] = "https://projectlombok.org/downloads/lombok.jar",
+        },
+      },
+    },
+    schemas = { lsp = "vscode:https://raw.githubusercontent.com/redhat-developer/vscode-java/master/package.json" },
+    bin = { jdtls = "python:bin/jdtls" },
+    share = {
+      ["jdtls/lombok.jar"] = "lombok.jar",
+      ["jdtls/plugins/"] = "plugins/",
+      ["jdtls/plugins/org.eclipse.equinox.launcher.jar"] = "plugins/org.eclipse.equinox.launcher_1.8.0.v20260804-1928.jar",
+      ["jdtls/config/"] = "config_linux/",
+    },
+    neovim = { lspconfig = "jdtls" },
+  },
   basedpyright = {
     name = "basedpyright",
     description = "Fork of the Pyright static type checker for Python, with extra Pylance features.",
