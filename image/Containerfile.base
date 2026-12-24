@@ -394,10 +394,8 @@ RUN case "$(uname -m)" in \
   && "$ELAN_HOME/bin/lean" --version | grep -F "Lean (version ${LEAN_VERSION}," \
   && "$ELAN_HOME/bin/lake" --version
 
-# cvc5, the SMT solver that syslang's prover and `cs-syslang analyze` ask about the regions their
-# own search leaves open. One static binary, from the `static` release zip that syslang's Makefile
-# pins, unzipped the way that Makefile does it. The `static-gpl` zip links GPL libraries and is
-# three times the size. A checkout's own `make cvc5` copy in bin/tools/ still wins over this one.
+# cvc5, the SMT solver. The `static` release zip provides a standalone binary.
+# The `static-gpl` zip links GPL libraries and is three times the size.
 ARG CVC5_VERSION=1.4.2
 ARG CVC5_SHA256_X86_64=7eb18f8c814c36a46c5a7d003983e9cfbc4b0a9828d6dd596239291bd4cc61d8
 ARG CVC5_SHA256_ARM64=765ebee59d9e5efccb60a445fa66fbddfb07a8de9fe7a5b6d128e5c2aafec974
