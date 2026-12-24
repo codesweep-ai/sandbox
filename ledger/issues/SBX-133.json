@@ -1,0 +1,24 @@
+{
+  "id": "SBX-133",
+  "title": "A local image override prevents three tests from exercising registry pulls",
+  "type": "defect",
+  "severity": "med",
+  "status": "closed",
+  "foundBy": "Codex, while verifying the image upgrades in SBX-128",
+  "opened": "2026-12-24",
+  "resolved": "2026-12-24",
+  "stint": "2026-12-24 image upgrades",
+  "evidence": {
+    "commits": [
+      "1639027"
+    ],
+    "integrated": [],
+    "verified": "All four image pull tests passed three times with the integration build tag and CS_SANDBOX_IMAGE set to a local image."
+  },
+  "resolution": "The three registry tests clear CS_SANDBOX_IMAGE for their duration. The local image test sets its own localhost tag.",
+  "details": "With CS_SANDBOX_IMAGE set to a localhost tag, make test-integration skips the simulated registry pull in three build tests. Those tests expect a registry image.",
+  "notes": [],
+  "links": [
+    "SBX-128"
+  ]
+}
