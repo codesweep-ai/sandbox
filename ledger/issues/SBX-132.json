@@ -3,17 +3,19 @@
   "title": "OpenCode 2.6.7 rejects a second --auto flag",
   "type": "defect",
   "severity": "med",
-  "status": "in-progress",
+  "status": "closed",
   "foundBy": "Codex, while verifying the image upgrades in SBX-128",
   "opened": "2026-12-24",
-  "resolved": null,
+  "resolved": "2026-12-24",
   "stint": "2026-12-24 image upgrades",
   "evidence": {
-    "commits": [],
+    "commits": [
+      "a12f4bf"
+    ],
     "integrated": [],
-    "verified": null
+    "verified": "TestOpenCodeWrapperProfile passed. Both live Fireworks cases recorded on 2.6.7 and passed replay."
   },
-  "resolution": null,
+  "resolution": "The wrapper preserves a caller's explicit --auto option and adds one only when missing.",
   "details": "The turn driver already passes --auto. In a sandbox with --yolo the wrapper adds a second copy, so both credential modes fail before sending a prompt.",
   "notes": [],
   "links": [

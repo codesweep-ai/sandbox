@@ -3,17 +3,19 @@
   "title": "Two OpenCode tests occasionally report a dead server",
   "type": "defect",
   "severity": "med",
-  "status": "in-progress",
+  "status": "closed",
   "foundBy": "Codex, while verifying the image upgrades in SBX-128",
   "opened": "2026-12-24",
-  "resolved": null,
+  "resolved": "2026-12-24",
   "stint": "2026-12-24 image upgrades",
   "evidence": {
-    "commits": [],
+    "commits": [
+      "29d52f2"
+    ],
     "integrated": [],
-    "verified": null
+    "verified": "A window list larger than the pipe buffer reproduced exit 3 in the success case. Both OpenCode turn test groups passed with that same list after the change."
   },
-  "resolution": null,
+  "resolution": "The driver reads the entire tmux window list. Closing the pipe at the first match could make tmux fail and the driver report a dead server.",
   "details": "The first make ci run returned exit 3 instead of 5 in two cases where a turn recorded nothing. The tmux stub always lists the server window. Both cases passed six consecutive reruns.",
   "notes": [],
   "links": [

@@ -3,18 +3,29 @@
   "title": "Bundle Lean 4.37.1 and the latest agent CLIs",
   "type": "improvement",
   "severity": "med",
-  "status": "in-progress",
+  "status": "closed",
   "foundBy": "Repository owner requested the toolchain and agent upgrades.",
   "opened": "2026-12-24",
-  "resolved": null,
+  "resolved": "2026-12-24",
   "stint": "2026-12-24 image upgrades",
   "evidence": {
-    "commits": [],
+    "commits": [
+      "eee41cf",
+      "c8c6019",
+      "536cdb5",
+      "ca22a53",
+      "59ff7e2",
+      "3c97671",
+      "11f07ea",
+      "12bd906"
+    ],
     "integrated": [],
-    "verified": null
+    "verified": "With networking disabled, Lake built and ran a Lean 4.37.1 executable with a proof. The six new recordings replayed in Podman with 18 requests served and zero misses. The lender tests passed."
   },
-  "resolution": null,
+  "resolution": "The base pins Lean 4.37.1 on both architectures. The agents tier pins Claude Code 2.1.358, Codex 0.180.0 and OpenCode 2.6.7. Local builds use --rebuild-base until the next published tiers are adopted.",
   "details": "Projects that pin Lean 4.37.1 have to download it because the image carries 4.34.1. The agents tier also needs the latest releases of Claude Code, Codex and OpenCode.",
   "notes": [],
-  "links": ["SBX-111"]
+  "links": [
+    "SBX-111"
+  ]
 }

@@ -3,17 +3,19 @@
   "title": "The base image fails to install the Java language server",
   "type": "defect",
   "severity": "med",
-  "status": "in-progress",
+  "status": "closed",
   "foundBy": "Codex, while verifying the image upgrades in SBX-128",
   "opened": "2026-12-24",
-  "resolved": null,
+  "resolved": "2026-12-24",
   "stint": "2026-12-24 image upgrades",
   "evidence": {
-    "commits": [],
+    "commits": [
+      "ad87706"
+    ],
     "integrated": [],
-    "verified": null
+    "verified": "The full build installed all nine Mason packages. I checked the jdtls executable and launcher link in the image."
   },
-  "resolution": null,
+  "resolution": "During installation the base substitutes the 1.64.0 release for the expired Linux snapshot. The shipped editor configuration stays unchanged.",
   "details": "Two full builds stopped at MasonInstallSync because the registry names an expired JDT LS 1.64.0 snapshot. Eclipse returns HTTP 404 for the snapshot and serves the 1.64.0 release.",
   "notes": [],
   "links": [
