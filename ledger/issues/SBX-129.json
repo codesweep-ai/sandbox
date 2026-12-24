@@ -1,0 +1,22 @@
+{
+  "id": "SBX-129",
+  "title": "The base image fails to install the Java language server",
+  "type": "defect",
+  "severity": "med",
+  "status": "in-progress",
+  "foundBy": "Codex, while verifying the image upgrades in SBX-128",
+  "opened": "2026-12-24",
+  "resolved": null,
+  "stint": "2026-12-24 image upgrades",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "Two full builds stopped at MasonInstallSync because the registry names an expired JDT LS 1.64.0 snapshot. Eclipse returns HTTP 404 for the snapshot and serves the 1.64.0 release.",
+  "notes": [],
+  "links": [
+    "SBX-128"
+  ]
+}

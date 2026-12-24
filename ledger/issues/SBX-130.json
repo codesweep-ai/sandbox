@@ -1,0 +1,22 @@
+{
+  "id": "SBX-130",
+  "title": "Two OpenCode tests occasionally report a dead server",
+  "type": "defect",
+  "severity": "med",
+  "status": "in-progress",
+  "foundBy": "Codex, while verifying the image upgrades in SBX-128",
+  "opened": "2026-12-24",
+  "resolved": null,
+  "stint": "2026-12-24 image upgrades",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "The first make ci run returned exit 3 instead of 5 in two cases where a turn recorded nothing. The tmux stub always lists the server window. Both cases passed six consecutive reruns.",
+  "notes": [],
+  "links": [
+    "SBX-128"
+  ]
+}
