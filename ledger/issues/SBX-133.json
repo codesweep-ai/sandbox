@@ -13,9 +13,9 @@
       "1639027"
     ],
     "integrated": [],
-    "verified": "All four image pull tests passed three times with the integration build tag and CS_SANDBOX_IMAGE set to a local image."
+    "verified": "All four tests passed three times with the integration build tag and CS_SANDBOX_IMAGE set to a localhost tag."
   },
-  "resolution": "The three registry tests clear CS_SANDBOX_IMAGE for their duration. The local image test sets its own localhost tag.",
+  "resolution": "Each registry test sets CS_SANDBOX_IMAGE to an empty string. The local image test sets its own localhost tag.",
   "details": "With CS_SANDBOX_IMAGE set to a localhost tag, make test-integration skips the simulated registry pull in three build tests. Those tests expect a registry image.",
   "notes": [],
   "links": [
