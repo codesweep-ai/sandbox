@@ -400,7 +400,9 @@ func installOpenCodeTurnStubs(t *testing.T, bin string) {
 	writeStub(t, bin, "tmux", `#!/bin/sh
 [ -n "$STUB_DIR" ] && echo "tmux $*" >> "$STUB_DIR/invocations"
 case "$1" in
-  list-windows) printf 'server\ntui\n' ;;
+  # Exceed the pipe buffer so a reader that stops at the first match
+  # breaks the writer reliably, even when both windows are present.
+  list-windows) printf 'server\ntui\n%131072s\n' extra || exit 1 ;;
 esac
 exit 0
 `)

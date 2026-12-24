@@ -343,9 +343,14 @@ fi
 api() { curl -fsS --noproxy '*' -K "$CURLRC" "$@"; }
 
 session_alive() { tmux has-session -t "=$TMUX_SESSION" 2>/dev/null; }
+# Read every window. With pipefail, grep -q can close the pipe early and
+# make a successful match look like a tmux failure.
+has_window() {
+    tmux list-windows -t "=$TMUX_SESSION" -F '#{window_name}' 2>/dev/null | grep -Fx "$1" >/dev/null
+}
 # The server window is what the session's life is measured by: a TUI left open after the server
 # died keeps the tmux session up with nothing behind it.
-server_alive() { tmux list-windows -t "=$TMUX_SESSION" -F '#{window_name}' 2>/dev/null | grep -qx server; }
+server_alive() { has_window server; }
 # /api/info answers 503 while the server boots and 401 without the password, which -f turns into
 # a failure; the version field is what tells the API from the web UI's fallback page.
 healthy() { api -m 2 "$BASE/api/info" 2>/dev/null | grep -q '"version"'; }
@@ -479,7 +484,7 @@ reclaim_port() {
 # Open the TUI on the driven session, unless a TUI window is already there. A human who quits it
 # gets it back on the next turn. The turn is driven over the API and does not depend on it.
 ensure_tui() {
-    tmux list-windows -t "=$TMUX_SESSION" -F '#{window_name}' 2>/dev/null | grep -qx tui && return 0
+    has_window tui && return 0
     local args=(new-window -t "=$TMUX_SESSION:" -n tui)
     [[ -n "$WORKDIR" ]] && args+=(-c "$WORKDIR")
     args+=("$PW_ENV exec cs-opencode --server $BASE -s $SES_ID")
