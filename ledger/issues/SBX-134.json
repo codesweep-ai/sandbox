@@ -3,18 +3,20 @@
   "title": "The Claude driver waits after the provider has refused the turn",
   "type": "defect",
   "severity": "high",
-  "status": "in-progress",
+  "status": "closed",
   "foundBy": "Codex, testing recovery from an injected HTTP 529 with Claude Code 2.1.358",
   "opened": "2026-12-25",
-  "resolved": null,
+  "resolved": "2026-12-25",
   "stint": "2026-12-25 Claude turn recovery",
   "evidence": {
-    "commits": [],
+    "commits": [
+      "e050577"
+    ],
     "integrated": [],
-    "verified": null
+    "verified": "TestClaudeTurnRefusedWithoutDuration reproduced the timeout before the change. It now reports exit 5 and class capacity in the output and the turn log. All TestClaudeTurn tests passed, including automatic retries and a recovered error."
   },
-  "resolution": null,
-  "details": "After ten attempts, Claude Code wrote an assistant record with `isApiErrorMessage` set and `apiErrorStatus` 529. The prompt invited another message. No `turn_duration` marker followed. The driver was still waiting four minutes later, so the caller could not resume the session.",
+  "resolution": "The driver accepts an error without a duration marker when the new assistant record flags an API failure and Claude displays the prompt to try again.",
+  "details": "After ten attempts, Claude Code wrote an assistant record with `isApiErrorMessage` set and `apiErrorStatus` 529. The prompt invited another message. Claude Code did not write a `turn_duration` marker. The driver was still waiting four minutes later, so the caller could not resume the session.",
   "notes": [],
   "links": [
     "SBX-128"
