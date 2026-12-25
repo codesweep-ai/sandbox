@@ -3,17 +3,19 @@
   "title": "Claude waits for another message after a billing error while the driver waits for Claude",
   "type": "defect",
   "severity": "med",
-  "status": "in-progress",
+  "status": "closed",
   "foundBy": "Codex, checking the Claude Code 2.1.358 API key path",
   "opened": "2026-12-25",
-  "resolved": null,
+  "resolved": "2026-12-25",
   "stint": "2026-12-25 Claude turn recovery",
   "evidence": {
-    "commits": [],
+    "commits": [
+      "b9ee6fe"
+    ],
     "integrated": [],
-    "verified": null
+    "verified": "The billing subtest of TestClaudeTurnRefusedWithoutDuration timed out before the change. It now reports exit 5 and records the failure in the turn log. All TestClaudeTurn tests passed."
   },
-  "resolution": null,
+  "resolution": "The driver accepts both prompts for another message when the latest assistant record in this turn flags an API error.",
   "details": "When a provider returns a billing error, Claude Code writes an assistant record with HTTP status 400 and omits the duration marker. The prompt says “Once fixed, send a message”. The driver still waits for the turn to end.",
   "notes": [],
   "links": [
