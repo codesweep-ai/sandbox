@@ -10,9 +10,7 @@
 #      recreate with --resume if it died), handling the first-run trust prompt;
 #   2. paste the prompt (read from stdin) via tmux load-buffer + bracketed paste,
 #      then submit with Enter;
-#   3. wait for the turn to finish by watching the JSONL for a new
-#      {"type":"system","subtype":"turn_duration"} marker (the deterministic
-#      end-of-turn edge that interactive mode writes);
+#   3. wait for a new turn_duration marker or a terminal API error;
 #   4. print the new assistant content appended since the prompt was sent.
 #
 # The tmux session is named by UUID (cs-claude-<uuid>) so it is always a safe,
@@ -327,28 +325,33 @@ jsonl_path() {
     printf '%s\n' "$matches"
 }
 
-# Count completed turns = number of turn_duration system markers in the JSONL.
-turn_count() {
-    local f="$1"
-    [[ -f "$f" ]] || { echo 0; return; }
-    python3 - "$f" <<'PY'
+# Inspect only this submission. Claude Code 2.1.358 can finish a refused turn
+# without a duration marker. Check the prompt too before treating the error
+# as final, since Claude Code can recover from an error on its own (SBX-134).
+turn_end() {
+    python3 - "$JSONL" "$PRE_LINES" <<'PY'
 import json, sys
-n = 0
+refused = False
 try:
     with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
+        start = int(sys.argv[2])
+        for i, line in enumerate(fh):
+            if i < start:
                 continue
             try:
                 o = json.loads(line)
             except Exception:
                 continue
             if o.get("type") == "system" and o.get("subtype") == "turn_duration":
-                n += 1
+                print("complete")
+                break
+            if o.get("type") == "assistant" and not o.get("isSidechain"):
+                refused = o.get("isApiErrorMessage")
+        else:
+            if refused:
+                print("error")
 except FileNotFoundError:
     pass
-print(n)
 PY
 }
 
@@ -669,7 +672,6 @@ fi
 # Snapshot the JSONL state BEFORE sending. On a brand-new session the JSONL does
 # not exist until the first message is submitted, so absent => zero baseline.
 JSONL="$(jsonl_path)"
-PRE_TURNS="$(turn_count "$JSONL")"
 PRE_LINES="$(line_count "$JSONL")"
 
 # Paste the prompt as a single bracketed-paste block, then submit. load-buffer
@@ -706,7 +708,7 @@ if [[ -z "$JSONL" ]]; then
     err "could not locate JSONL for $UUID under $PROJECTS after submitting and waiting $(( JSONL_WAIT * 2 ))s"; exit 3
 fi
 
-# Wait for a new turn_duration marker to appear (turn complete). TIMEOUT=0 waits
+# Wait for this turn to end. TIMEOUT=0 waits
 # indefinitely; the stall watchdog remains the liveness check either way.
 deadline=$(( SECONDS + TIMEOUT ))
 completed=false
@@ -730,8 +732,8 @@ while (( TIMEOUT == 0 || SECONDS < deadline )); do
         err "failure class=unauthorized retry_after=-"
         exit 5
     fi
-    now="$(turn_count "$JSONL")"
-    if (( now > PRE_TURNS )); then
+    end="$(turn_end)"
+    if [[ "$end" == complete ]] || { [[ "$end" == error ]] && pane_bottom | grep -Eq '^ *❯.*Send a message to try again$'; }; then
         completed=true; break
     fi
     # Stall watchdog: a healthy in-progress turn keeps appending to the JSONL
@@ -770,9 +772,8 @@ if [[ "$(detect_state)" == "oauth" ]]; then
     exit 3
 fi
 
-# Claude Code finishes a turn the provider refused the way it finishes any other: it writes
-# the refusal as an assistant message ("API Error: Request rejected (429) …") and then the
-# completion marker. That message is flagged isApiErrorMessage, with the kind under `error`
+# Claude Code writes a refusal as an assistant message ("API Error: Request rejected
+# (429) …"). That message is flagged isApiErrorMessage, with the kind under `error`
 # and the HTTP status under apiErrorStatus. Without reading the flag, a throttled turn is
 # reported as a finished one whose reply is the error text.
 FAILURE="$(python3 - "$JSONL" "$PRE_LINES" <<'PY'

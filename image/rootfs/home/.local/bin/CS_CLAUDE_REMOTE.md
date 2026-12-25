@@ -43,7 +43,7 @@ cs-claude-remote-output auth-work
 
 ## How a turn runs
 
-Every turn — new or resume — drives a long-lived interactive Claude Code kept open in a tmux session on the remote, so the process stays warm between turns (no per-call boot/MCP-init cost). Output is read from the session JSONL — never scraped from the tmux pane — and turn completion is detected from the JSONL's `turn_duration` marker. A plain `cs-claude-remote --new --name X "task"` is all you need.
+Every turn — new or resume — drives a long-lived interactive Claude Code kept open in a tmux session on the remote, so the process stays warm between turns (no per-call boot/MCP-init cost). Output is read from the session JSONL — never scraped from the tmux pane — and a `turn_duration` marker signals completion. When Claude omits that marker after a refusal, the driver checks for both a new API error in the JSONL and the prompt to send another message. A plain `cs-claude-remote --new --name X "task"` is all you need.
 
 ```bash
 cs-claude-remote --new --name auth-work -d "~/projects/myproject" "investigate auth module"

@@ -1221,7 +1221,9 @@ case "$1" in
       else
         printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"text","text":"STUB ANSWER"}]}}' >> "$STUB_DIR/session.jsonl"
       fi
-      printf '%s\n' '{"type":"system","subtype":"turn_duration"}' >> "$STUB_DIR/session.jsonl"
+      if [ -z "$STUB_NO_DURATION" ]; then
+        printf '%s\n' '{"type":"system","subtype":"turn_duration"}' >> "$STUB_DIR/session.jsonl"
+      fi
     fi
     exit 0 ;;
 esac
@@ -1358,6 +1360,38 @@ func TestClaudeTurnReportsAProviderFailure(t *testing.T) {
 			covemit.Prove(t, "turn-driver-semantics", "claude", "", "scripts")
 		})
 	}
+}
+
+// SBX-134. Claude Code 2.1.358 ended a 529 with the retry prompt and no
+// turn_duration. The last error from an earlier turn cannot decide this one.
+func TestClaudeTurnRefusedWithoutDuration(t *testing.T) {
+	skipUnlessLinux(t)
+	home, bin := agentHome(t, ".cs-claude-remote")
+	installClaudeTurnStubs(t, bin)
+	dir := t.TempDir()
+	jsonl := filepath.Join(dir, claudeTestUUID+".jsonl")
+	if err := os.WriteFile(jsonl, []byte(`{"type":"assistant","isApiErrorMessage":true,"apiErrorStatus":429}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(jsonl, filepath.Join(dir, "session.jsonl")); err != nil {
+		t.Fatal(err)
+	}
+	for name, pane := range map[string]string{
+		"pane.txt":       "  auto mode on\n",
+		"pane_after.txt": "∷ API Error: 529 Overloaded\n❯\u00a0Send a message to try again\n  auto mode on\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(pane), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	refused := `{"type":"assistant","isApiErrorMessage":true,"apiErrorStatus":529,"error":"server_error"}`
+	out, exit := runScriptStdin(t, home, bin,
+		[]string{"STUB_DIR=" + dir, "STUB_ASSISTANT=" + refused, "STUB_NO_DURATION=1"}, "do the thing\n",
+		"cs-claude-turn", "--uuid", claudeTestUUID, "--projects", dir, "--timeout", "4")
+	if exit != 5 || !strings.Contains(out, "failure class=capacity retry_after=-") {
+		t.Fatalf("exit = %d, want 5 and class=capacity: %s", exit, out)
+	}
+	wantTurnLogAgrees(t, home, "claude", "failure class=capacity retry_after=-")
 }
 
 // TestClaudeTurnWaitsOutClaudesOwnRetries: Claude Code retries a throttled call ten times by
