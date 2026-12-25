@@ -733,7 +733,10 @@ while (( TIMEOUT == 0 || SECONDS < deadline )); do
         exit 5
     fi
     end="$(turn_end)"
-    if [[ "$end" == complete ]] || { [[ "$end" == error ]] && pane_bottom | grep -Eq '^ *❯.*Send a message to try again$'; }; then
+    # Claude asks for another message after a transient refusal (SBX-134)
+    # and after a billing error that needs an operator's fix (SBX-135).
+    if [[ "$end" == complete ]] || { [[ "$end" == error ]] &&
+        pane_bottom | grep -Eq '^ *❯.*(Send a message to try again|Once fixed, send a message)$'; }; then
         completed=true; break
     fi
     # Stall watchdog: a healthy in-progress turn keeps appending to the JSONL

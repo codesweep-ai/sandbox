@@ -1362,10 +1362,22 @@ func TestClaudeTurnReportsAProviderFailure(t *testing.T) {
 	}
 }
 
-// SBX-134. Claude Code 2.1.358 ended a 529 with the retry prompt and no
-// turn_duration. The last error from an earlier turn cannot decide this one.
+// Claude Code 2.1.358 omits turn_duration on these two terminal errors.
+// The last error from an earlier turn cannot decide this one.
 func TestClaudeTurnRefusedWithoutDuration(t *testing.T) {
 	skipUnlessLinux(t)
+	t.Run("capacity", func(t *testing.T) {
+		testClaudeRefusalWithoutDuration(t, "Send a message to try again",
+			`{"type":"assistant","isApiErrorMessage":true,"apiErrorStatus":529,"error":"server_error"}`, "capacity")
+	})
+	t.Run("billing", func(t *testing.T) {
+		testClaudeRefusalWithoutDuration(t, "Once fixed, send a message",
+			`{"type":"assistant","isApiErrorMessage":true,"apiErrorStatus":400,"error":"billing_error"}`, "other")
+	})
+}
+
+func testClaudeRefusalWithoutDuration(t *testing.T, prompt, refused, class string) {
+	t.Helper()
 	home, bin := agentHome(t, ".cs-claude-remote")
 	installClaudeTurnStubs(t, bin)
 	dir := t.TempDir()
@@ -1378,20 +1390,20 @@ func TestClaudeTurnRefusedWithoutDuration(t *testing.T) {
 	}
 	for name, pane := range map[string]string{
 		"pane.txt":       "  auto mode on\n",
-		"pane_after.txt": "∷ API Error: 529 Overloaded\n❯\u00a0Send a message to try again\n  auto mode on\n",
+		"pane_after.txt": "❯\u00a0" + prompt + "\n  auto mode on\n",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(pane), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
-	refused := `{"type":"assistant","isApiErrorMessage":true,"apiErrorStatus":529,"error":"server_error"}`
 	out, exit := runScriptStdin(t, home, bin,
 		[]string{"STUB_DIR=" + dir, "STUB_ASSISTANT=" + refused, "STUB_NO_DURATION=1"}, "do the thing\n",
 		"cs-claude-turn", "--uuid", claudeTestUUID, "--projects", dir, "--timeout", "4")
-	if exit != 5 || !strings.Contains(out, "failure class=capacity retry_after=-") {
-		t.Fatalf("exit = %d, want 5 and class=capacity: %s", exit, out)
+	want := "failure class=" + class + " retry_after=-"
+	if exit != 5 || !strings.Contains(out, want) {
+		t.Fatalf("exit = %d, want 5 and %q: %s", exit, want, out)
 	}
-	wantTurnLogAgrees(t, home, "claude", "failure class=capacity retry_after=-")
+	wantTurnLogAgrees(t, home, "claude", want)
 }
 
 // TestClaudeTurnWaitsOutClaudesOwnRetries: Claude Code retries a throttled call ten times by
