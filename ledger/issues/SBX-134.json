@@ -1,0 +1,22 @@
+{
+  "id": "SBX-134",
+  "title": "The Claude driver waits after the provider has refused the turn",
+  "type": "defect",
+  "severity": "high",
+  "status": "in-progress",
+  "foundBy": "Codex, testing recovery from an injected HTTP 529 with Claude Code 2.1.358",
+  "opened": "2026-12-25",
+  "resolved": null,
+  "stint": "2026-12-25 Claude turn recovery",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "After ten attempts, Claude Code wrote an assistant record with `isApiErrorMessage` set and `apiErrorStatus` 529. The prompt invited another message. No `turn_duration` marker followed. The driver was still waiting four minutes later, so the caller could not resume the session.",
+  "notes": [],
+  "links": [
+    "SBX-128"
+  ]
+}
