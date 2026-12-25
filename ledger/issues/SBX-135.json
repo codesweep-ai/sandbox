@@ -1,0 +1,22 @@
+{
+  "id": "SBX-135",
+  "title": "Claude waits for another message after a billing error while the driver waits for Claude",
+  "type": "defect",
+  "severity": "med",
+  "status": "in-progress",
+  "foundBy": "Codex, checking the Claude Code 2.1.358 API key path",
+  "opened": "2026-12-25",
+  "resolved": null,
+  "stint": "2026-12-25 Claude turn recovery",
+  "evidence": {
+    "commits": [],
+    "integrated": [],
+    "verified": null
+  },
+  "resolution": null,
+  "details": "When a provider returns a billing error, Claude Code writes an assistant record with HTTP status 400 and omits the duration marker. The prompt says “Once fixed, send a message”. The driver still waits for the turn to end.",
+  "notes": [],
+  "links": [
+    "SBX-134"
+  ]
+}
